@@ -3,7 +3,7 @@
 @namespace    USO Archive
 @author       Reza Rahemtola
 @description  A clean dark theme for Ozon: easy on the eyes across home, catalog, search, product pages and cart, with prices, ratings and the Ozon blue kept right.
-@version      20261031.15.39
+@version      20261211.23.47
 @license      NONE
 @preprocessor uso
 ==/UserStyle== */
@@ -65,6 +65,8 @@
     /* ---- "Floor" layer surfaces: elevation tokens, separate from
        --oz*; drive grid, cards, badges, panels ---- */
     --layerFloor0: var(--d-bg) !important;       /* page floor */
+    /* inline on the wallpaper shell and the full-bleed separator band (cart) */
+    --layerFloor0Alternative: var(--d-bg) !important;
     --layerFloor1: var(--d-surface) !important;  /* cards */
     --layerFloor2: var(--d-surface) !important;  /* nested */
     --layerFloor3: var(--d-surface-2) !important;
@@ -307,9 +309,9 @@
      filters, login). Their top-level wrapper is the modal component's fixed
      full-viewport box — natively transparent, with the dimming scrim a CHILD —
      so the flyout's canvas paint above turns it into an opaque blackout over
-     the page. `b65_` is that component's id prefix (its version suffix rotates,
-     like `b25_` for buttons); the flyout's children carry `uw_`. */
-  .vue-portal-target > div[class*="b65_"] {
+     the page. Its hashed class prefix changes between builds; the inline
+     `--modal-fade-duration` it always carries is the stable hook. */
+  .vue-portal-target > div[style*="--modal-fade-duration"] {
     background-color: transparent !important;
   }
   /* The flyout is a separate Vue bundle: no --text* tokens, literal colours
@@ -425,11 +427,13 @@
   .vue-portal-target [data-comment-uuid] div[class*="rpProduct_"] > span[class*="rpProduct_"]:only-child {
     color: var(--d-text) !important;
   }
-  /* Comment thread: the "Показать больше ответов" expander is the a25 button
-     component with a literal #005bff label (2.9:1 on the dark column), in the
-     list and in the viewer alike; the reply's indent line is a 1px ::before on
-     the div after the comment header, a pale literal. */
-  div[class*="rpProduct_"] > button[class*="a25_"] span {
+  /* Comment thread: the "Показать больше ответов" expander is the tab/text
+     button component with a literal #005bff label (2.9:1 on the dark column),
+     in the list and in the viewer alike; the reply's indent line is a 1px
+     ::before on the div after the comment header, a pale literal. The
+     component stamps an inline border-radius on its button (the hook — its
+     class prefix carries a build counter); the module's other buttons do not. */
+  div[class*="rpProduct_"] > button[style*="border-radius"] span {
     color: var(--d-blue-ink) !important;
   }
   [data-comment-uuid] > div + div[class*="rpProduct_"]::before {
@@ -460,17 +464,23 @@
   .vue-portal-target div {
     box-shadow: none !important;
   }
-  /* …except the text-field component (`a3s5_` id prefix, version suffix
-     rotates), whose ONLY outline is an inset box-shadow: 1px pale at rest, 2px
-     brand blue focused, on a box the same colour as the panel. The box carries
-     TWO a3s5_ classes and no typography class; the outer wrapper has one class,
-     and the floating label pairs its a3s5_ classes (it gains a focus modifier
-     too) with a ts* class. */
-  .vue-portal-target div[class*=" a3s5_"]:not([class*="ts"]) {
+  /* …except the text-field component (`a3s<N>_` id prefix, <N> changes
+     between builds — match `a3s` alone), whose ONLY outline is an inset
+     box-shadow: 1px pale at rest, 2px brand blue focused, on a box the same
+     colour as the panel. The box carries TWO a3s classes and no typography
+     class; the outer wrapper has one class, and the floating label / placeholder
+     pairs its a3s classes with a ts* class. */
+  .vue-portal-target div[class*=" a3s"]:not([class*="ts"]) {
     box-shadow: inset 0 0 0 1px var(--d-border-2) !important;
   }
-  .vue-portal-target div[class*=" a3s5_"]:not([class*="ts"]):focus-within {
+  .vue-portal-target div[class*=" a3s"]:not([class*="ts"]):focus-within {
     box-shadow: inset 0 0 0 2px var(--d-blue) !important;
+  }
+  /* The field's own input/textarea sits over the plate edge-to-edge; the global
+     input fill would cover the side runs of the inset ring. */
+  .vue-portal-target div[class*=" a3s"] input,
+  .vue-portal-target div[class*=" a3s"] textarea {
+    background-color: transparent !important;
   }
 
   /* PORTAL-MOUNTED MODALS (language/currency, address book …) share .vue-portal-target with
@@ -497,12 +507,13 @@
   [data-widget="currencyLanguageSelector"] p {
     color: var(--d-text) !important;
   }
-  /* Its two SELECT fields are the `f5_` field component: a 2px border, pale
-     at rest and brand blue while the field's combobox input holds focus (the
-     open state), which the blanket border softener paints the same grey in
-     both states. The root class leads the class list; the leaked `errors`
-     prop pins the component. */
-  .vue-portal-target div[class^="f5_"][errors]:focus-within {
+  /* Its two SELECT fields are the field component: a 2px border, pale at rest
+     and brand blue on hover and while the field's combobox input holds focus
+     (the open state), which the blanket border softener paints the same grey
+     in every state. Keyed on the component's leaked `errors` prop, never its
+     class: the class prefix carries a build counter (f5_, f6_, …). */
+  .vue-portal-target div[errors]:hover,
+  .vue-portal-target div[errors]:focus-within {
     border-color: var(--d-blue) !important;
   }
   /* The currency SELECT uses the shared listbox, but its option CONTENT is the modal's own
@@ -601,6 +612,13 @@
      img renders at its natural 100px height (object-fit: cover), so px match the bitmap. */
   [data-widget="header"] img[src*="blackfriday-widgets-api-images"][src*="background"] {
     clip-path: inset(37px 0 0 0) !important;
+  }
+  /* SEASONAL HEADER LOGO — campaigns swap the SVG wordmark for a CMS raster (`logo_ozon_*.png`)
+     drawn for a white header: navy letters + a black tagline, invisible on dark. Invert +
+     hue-rotate lifts the ink and keeps the artwork's hue family. Keyed on "logo" in the src: the
+     header's only other glyphs are inline SVGs. */
+  [data-widget="header"] a > img[src*="logo"] {
+    filter: invert(1) hue-rotate(180deg) !important;
   }
 
   /* MAIN-NAV ROW (data-widget="horizontalMenu") — item colour is an INLINE style,
@@ -769,9 +787,10 @@
   [data-widget="tapTags"] > div > div > div {
     background-color: var(--d-surface) !important;
   }
-  /* The suggestion rows' magnifier disc (`b75_` icon component) has the same
-     rgba(0,48,120,.04) fill, erased by the widget-wide transparent reset. */
-  [data-widget="webSuggestions"] div[class*="b75_"] {
+  /* The suggestion rows' magnifier disc has the same rgba(0,48,120,.04) fill
+     (inline `background: var(--bgSecondary)`), erased by the widget-wide
+     transparent reset. It is the widget's only node with that inline fill. */
+  [data-widget="webSuggestions"] div[style*="var(--bgSecondary)"] {
     background-color: var(--d-surface) !important;
   }
   /* SEARCH-SCOPE POPUP ("Везде ▾") category glyphs are CMS <img> SVGs in a
@@ -804,8 +823,10 @@
      "OZON", `.cls-2` #001a34 on "ID"), so no selector reaches the halves.
      Inverting the luminance while rotating the hue back keeps the two-tone
      relationship instead of flattening both to white. Keyed on the asset name,
-     so the file's version suffix can rotate. */
-  img[src*="ozon-id"] {
+     so the file's version suffix can rotate; the CDN has served it as both
+     `ozon-id…` and `ozon_id_logo…`. */
+  img[src*="ozon-id"],
+  img[src*="ozon_id"] {
     filter: invert(1) hue-rotate(180deg) !important;
   }
   /* SEARCH-RESULTS SORT CONTROL — a readonly text <input> filling a 230px
@@ -815,9 +836,10 @@
   [data-widget="searchResultsSort"] input {
     background-color: transparent !important;
   }
-  /* The same select component (`bh55_` id prefix, version suffix rotates)
-     sorts the PDP Q&A list outside that widget. */
-  input[class*="bh55_"] {
+  /* The same select component sorts the PDP Q&A list outside that widget;
+     its input is the list's only readonly one. Its id prefix carries a build
+     counter, so it is named by widget + readonly instead. */
+  [data-widget="webPDPListQuestions"] input[readonly] {
     background-color: transparent !important;
   }
 
@@ -898,13 +920,18 @@
   [data-widget="webPdpGrid"] div[class*="pdp_"]:not([style*="background"]) {
     background-color: transparent !important;
   }
-  /* …except the `b5_` tag component ("Входит в заказ", the seller's "174 K",
+  /* …except the tag component ("Входит в заказ", the seller's "174 K",
      hashtags), whose plate is a token-filled class: --bgSecondary, or
-     --bgActionSecondary on the hashtag variant. */
-  [data-widget="webPdpGrid"] div[class*="pdp_"][class*="b5_"]:not([style*="background"]) {
+     --bgActionSecondary on the hashtag variant. Its id prefix carries a build
+     counter and PDP widgets ship from mixed builds (`b5_` here while the review
+     list already ships the same component as `b6_`), so both are listed; the
+     leading space keeps ` b6_` off unrelated `zb6_`-style ids. */
+  [data-widget="webPdpGrid"] div[class*="pdp_"][class*="b5_"]:not([style*="background"]),
+  [data-widget="webPdpGrid"] div[class*="pdp_"][class*=" b6_"]:not([style*="background"]) {
     background-color: var(--bgSecondary) !important;
   }
-  [data-widget="webPdpGrid"] [data-widget="webHashtags"] div[class*="pdp_"][class*="b5_"]:not([style*="background"]) {
+  [data-widget="webPdpGrid"] [data-widget="webHashtags"] div[class*="pdp_"][class*="b5_"]:not([style*="background"]),
+  [data-widget="webPdpGrid"] [data-widget="webHashtags"] div[class*="pdp_"][class*=" b6_"]:not([style*="background"]) {
     background-color: var(--bgActionSecondary) !important;
   }
   /* The price card's "~N ₽ доплата" row is the card's only inline
@@ -1080,32 +1107,41 @@
      (radius 16) around an inline var(--bgPrimary) plate (radius 24), i.e. a
      page-coloured shell around a canvas-grey plate. Remapped, the plate sinks
      below the shell and the shell's corners poke out past it: drop the shell,
-     raise the plate, and lift the icon tile (`b85_`, --layerFloor1) off it. */
+     raise the plate, and lift the icon tile off it. The tile carries the
+     same inline var(--bgPrimary) fill as the plate plus an inline width; the
+     plate (and the PDP sections around it) never size inline. */
   [data-widget="cellList"] > div[style*="var(--layerFloor1)"] {
     background-color: transparent !important;
   }
   [data-widget="cellList"] div[style*="var(--bgPrimary)"] {
     background-color: var(--d-surface) !important;
   }
-  [data-widget="cellList"] div[style*="var(--bgPrimary)"] div[class*="b85_"] {
+  [data-widget="cellList"] div[style*="var(--bgPrimary)"][style*="width"] {
     background-color: var(--d-border) !important;
   }
   /* REVIEW LIST + its page heading render from a module that hardcodes ink
      instead of reading the tokens: rgb(7,7,7) on headings, names and body,
      rgba(0,26,51,.6) on dates and meta. Literals, and the module's hashes
      rotate, so the TAGS carry the split: body copy in SPANs, metadata in
-     DIVs. The `b5_` badge component ("Отзыв устарел" and its kin) is
-     excluded: it is fully token-inked (--textWarning / --textPositive /
-     --textNegative …, all remapped at :root), its root sets the colour and
-     its inner DIVs inherit it, so the blanket would flatten every variant
-     to one grey. */
+     DIVs. Design-system components that ink themselves INLINE with a token
+     (`color: var(--…)` — the badge component's "Отзыв устарел" and kin, the
+     video timecode pill, "Топ-автор") are excluded: tokens are remapped at
+     :root, and the badge's inner DIVs inherit the root's colour, so the
+     blanket would flatten every variant to one grey. Keyed on the inline
+     declaration, never the component class (its prefix carries a build
+     counter). ONE bare `[style*="color"]` covers both serialisations (SSR
+     omits the space) without raising the blanket's specificity, which
+     several later carve-outs only tie and win by source order. */
   [data-widget="webListReviews"] span,
   [data-widget="reviewsTitle"] span {
     color: var(--d-text) !important;
   }
-  [data-widget="webListReviews"] div:not([class*="b5_"]),
+  [data-widget="webListReviews"] div:not([style*="color"]),
   [data-widget="reviewsTitle"] sup {
     color: var(--d-text-3) !important;
+  }
+  [data-widget="webListReviews"] div[style*="color"] div {
+    color: inherit !important;
   }
   /* INITIALS AVATAR — a 48px rgba(55,175,255,.1) disc (hashed, static,
      overflow visible) around a classless SPAN initial. On the PDP tab the
@@ -1158,7 +1194,7 @@
      widget link blue, so its label only inherits, which keeps the current page chip's label
      white. */
   [data-widget="webListReviews"] a div,
-  [data-widget="webListReviews"] a div:not([class*="b5_"]) {
+  [data-widget="webListReviews"] a div:not([style*="color"]) {
     color: inherit !important;
   }
   [data-widget="webListReviews"] button[class*="ga5_"],
@@ -1216,12 +1252,14 @@
   [data-widget="webReviewProductScore"] div[class*="rpProduct_"] > span {
     color: var(--d-text) !important;
   }
-  /* Section tab labels (the `a25_` tab component) sit on a literal white
-     plate, active and idle alike, on the white page; lifted, it is a raised
-     band behind the strip. Scoped: the component's fill carries state in
-     other widgets. */
-  [data-widget="webProductTabs"] button[class*="a25_"] > span,
-  [data-widget="webReviewTabs"] button[class*="a25_"] > span {
+  /* Section tab labels (the tab component) sit on a literal white plate,
+     active and idle alike, on the white page; lifted, it is a raised band
+     behind the strip. The component stamps an inline border-radius on both the
+     button and its label span — the hook, since its class prefix carries a
+     build counter. Scoped: the component's fill carries state in other
+     widgets. */
+  [data-widget="webProductTabs"] button[style*="border-radius"] > span[style*="border-radius"],
+  [data-widget="webReviewTabs"] button[style*="border-radius"] > span[style*="border-radius"] {
     background-color: transparent !important;
   }
   /* ACTIVE review-tab underline: a 2px brand-blue bar painted via an inline
@@ -1595,10 +1633,14 @@
   [data-widget="webCustomizedCertificate"] input[type="checkbox"]:checked + div {
     border-color: var(--d-blue) !important;
   }
-  /* Its text fields are the `f5_` field component, whose focus is a 2px
-     #005bff border the blanket softener greys. Scoped: the same component in
-     the all-filters modal stays pale on focus natively. */
-  [data-widget="webCustomizedCertificate"] div[class^="f5_"]:focus-within {
+  /* Its text fields are the field component, whose hover and focus are a 2px
+     #005bff border the blanket softener greys. No `errors` prop here, so the
+     hook is the component's class-prefix LETTER (`f5_`, `f6_` … — the digit is
+     a build counter); the field roots are the widget's only bordered `f…`
+     DIVs. Scoped: the same component in the all-filters modal stays pale on
+     focus natively. */
+  [data-widget="webCustomizedCertificate"] div[class^="f"]:hover,
+  [data-widget="webCustomizedCertificate"] div[class^="f"]:focus-within {
     border-color: var(--d-blue) !important;
   }
   [data-widget="webCustomizedCertificate"] div[class*="tsBody300XSmall"] {
@@ -1810,6 +1852,16 @@
   .sdk-map-cluster-marker {
     --bgPrimary: #ffffff !important;
   }
+  /* Map callouts stay white with dark ink, like the light tiles under them. The courier pin
+     bubble (`.sdk-container`, a literal #fff) inherits the page ink, so it gets the native ink
+     back. The pickup-point pins carry an INLINE #fff plate with an inline near-black rating
+     label: the inline-white neutraliser above would darken the plate under that ink. */
+  .sdk-marker .sdk-container {
+    color: #001a34 !important;
+  }
+  [style].sdk-map-pin-marker-content {
+    background-color: #ffffff !important;
+  }
 
   /* Carousel shelf headings are LINKS, and the link component pins `color: #070707` on
      its primary variant. Only the 600Medium heading size is targeted: the PDP buybox
@@ -1891,19 +1943,20 @@
   [data-widget="contextQuestionsStatistic"] div[class*="rpProduct_"] > svg {
     color: var(--d-text-4) !important;
   }
-  /* That "i" opens a `d45_` popover portal-mounted outside the widget, carrying
+  /* That "i" opens a popper popover portal-mounted outside the widget, carrying
      the same rpProduct histogram (labels, percentages, #f5f7fa track that clips
-     the #005bff fill). */
-  .vue-portal-target > div[class*="d45_"] div[class*="rpProduct_"] div[class*="rpProduct_"] {
+     the #005bff fill). Rooted on popper's `data-popper-placement`: the popover
+     component's class prefix carries a build counter. */
+  .vue-portal-target > div[data-popper-placement] div[class*="rpProduct_"] div[class*="rpProduct_"] {
     color: var(--d-text-3) !important;
   }
-  .vue-portal-target > div[class*="d45_"] div[class*="rpProduct_"] > div[class*="rpProduct_"] + div[class*="rpProduct_"] {
+  .vue-portal-target > div[data-popper-placement] div[class*="rpProduct_"] > div[class*="rpProduct_"] + div[class*="rpProduct_"] {
     color: var(--d-text) !important;
   }
-  .vue-portal-target > div[class*="d45_"] div[class*="rpProduct_"]:not([style*="width"]) {
+  .vue-portal-target > div[data-popper-placement] div[class*="rpProduct_"]:not([style*="width"]) {
     background-color: transparent !important;
   }
-  .vue-portal-target > div[class*="d45_"] div[class*="rpProduct_"][style*="width"][style*="%"] {
+  .vue-portal-target > div[data-popper-placement] div[class*="rpProduct_"][style*="width"][style*="%"] {
     background-color: var(--d-blue) !important;
     box-shadow: 0 0 0 300px rgba(255, 255, 255, 0.12) !important;
   }
@@ -1959,6 +2012,15 @@
     --icon-button-hover-color: var(--d-text) !important;
   }
 
+  /* FASHION AUDIENCE SWITCH (ЖЕНЩИНАМ / МУЖЧИНАМ / ДЕТЯМ) — a CMS customBlock
+     (`catalog-mankind-nav`) whose links are a literal #000 from a cross-origin sheet. The
+     underline is a text-decoration on the .nav-main-link div, painted in THAT div's colour,
+     so the wrapper needs the ink too. */
+  [data-widget="customBlock"] .nav-main-link,
+  [data-widget="customBlock"] a.nav-main-title {
+    color: var(--d-text) !important;
+  }
+
   /* generic SVG icons that inherit currentColor stay readable */
   svg {
     color: inherit;
@@ -1985,6 +2047,12 @@
     border-radius: 8px;
     padding: 2px 8px;
     margin: -2px -8px;
+  }
+}
+
+@-moz-document regexp("https?://(www\.)?ozon\.(ru|kz|by)/ozonid-lite.*") {
+html, body {
+    background-color: var(--d-surface) !important;
   }
 }
 

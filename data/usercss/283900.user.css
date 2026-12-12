@@ -3,7 +3,7 @@
 @namespace    USO Archive
 @author       Reza Rahemtola
 @description  Clean & modern dark theme for ESPN with full coverage across the homepage, sport sections (NBA, NFL, etc.) and story/article pages.
-@version      20261031.15.37
+@version      20261211.23.45
 @license      NONE
 @preprocessor uso
 ==/UserStyle== */
@@ -45,7 +45,8 @@
   .cscore, .cscore_item, .cscore_link, .scoreboard, .gameStrip, .game-strip,
   .Scoreboard, .ScoreCell, .ScoreboardScoreCell {
     background-color: #1c2128 !important; border-color: #2d333b !important; }
-  .cscore_name, .cscore_score, .ScoreCell__Score, .ScoreCell__TeamName,
+  .cscore_name, .cscore_score, .ScoreCell__Score:not(.ScoreCell__Score--hasUpdated),
+  .ScoreCell__TeamName,
   .gameStrip__competitors, .ScoreboardScoreCell__Item,
   .scoreEvent__athlete, .scoreEvent__score, .scoreEvent__position,
   .scoreEvent__description, .scoreEvent__competitors, .cscore_rank,
@@ -61,6 +62,14 @@
   .ScoreCell__Item--loser .ScoreCell__Score,
   .ScoreboardScoreCell__Item--loser .ScoreCell__Score,
   .BracketCell__Score.BracketCell__Score--post--loser { color: #8b949e !important; }
+  /* A live score that just changed replays ESPN's red flash. An !important colour would beat the
+     animation, so --hasUpdated is excluded from the score rule above and gets a dark keyframe set
+     (fill-mode forwards ends it on the light ink). */
+  .ScoreCell__Score--hasUpdated {
+    color: #e6edf3; animation-name: espn-dark-score-updated !important; }
+  @keyframes espn-dark-score-updated {
+    0% { color: #ff5a5a; opacity: 0.1; } 25% { opacity: 0.5; }
+    50% { color: #ff5a5a; opacity: 1; } 100% { color: #e6edf3; } }
   /* Gamestrip (player "Previous Game" card) greys the loser's team name as well as its score. */
   .Gamestrip__Team--loser .Gamestrip__Score, .Gamestrip__Team--loser .Gamestrip__SubScore,
   .Gamestrip__Team--loser .ScoreCell__TeamName { color: #8b949e !important; }
@@ -125,6 +134,9 @@
   a.WatchTile { background-color: transparent !important; }
   .dtc-upsell .dtc-upsell__cta__btn {
     background-color: #ffffff !important; color: #101113 !important; border-color: #ffffff !important; }
+  /* Standings-rail Playoff Machine promo is native dark artwork; its CTA is a white ghost button. */
+  [data-testid="PlayoffMachinePromo"] a {
+    color: #ffffff !important; border-color: rgba(255, 255, 255, 0.72) !important; }
 
   /* ---- Content cards / feed items ---- */
   .contentItem, .contentItem--collection, .contentItem--featured,
@@ -189,7 +201,8 @@
      are plain leaf .AnchorLinks in ESPN's link blue; .Button variants keep their own ink. */
   .Card__Footer .AnchorLink:not(.Button), a.powered-by__ticketsAvailable,
   .powered-by__details--buy .AnchorLink, .contentItem__footer .AnchorLink,
-  .AnchorLink.footer__noteLink, .Futures__Footer .AnchorLink { color: #5fb0e6 !important; }
+  .AnchorLink.footer__noteLink, .Futures__Footer .AnchorLink,
+  .ScoreboardByeWeek__Teams .AnchorLink { color: #5fb0e6 !important; }
   /* Unit / label ink inside whole-row links: ESPN greys the label and inks the value near-
      black, so the `a span` blue would erase the label/value split. */
   .Athlete__Stats--label, .powered-by__text,
@@ -197,11 +210,14 @@
   .Athlete__SecondaryStat, [data-testid="oddsStrip"] li > span + span { color: #e6edf3 !important; }
   /* Game-leader cards (hashed classes; the analytics attribute is the only stable hook): the
      value and name are near-black, the position that follows the name is grey. */
-  a[data-track-event_detail="game leaders:player name click"] span { color: #e6edf3 !important; }
-  a[data-track-event_detail="game leaders:player name click"] span + span {
+  a[data-track-event_detail="game leaders:player name click"] span,
+  a[data-track-event_detail="season leaders:player name click"] span { color: #e6edf3 !important; }
+  a[data-track-event_detail="game leaders:player name click"] span + span,
+  a[data-track-event_detail="season leaders:player name click"] span + span {
     color: #9aa4ae !important; }
   /* A third span is the injury status (IR / O / Q), ESPN live red. */
-  a[data-track-event_detail="game leaders:player name click"] span + span + span {
+  a[data-track-event_detail="game leaders:player name click"] span + span + span,
+  a[data-track-event_detail="season leaders:player name click"] span + span + span {
     color: #ff5a5a !important; }
   .Schedule__Game .Schedule_atVs, .Schedule__Game .Schedule__Team,
   .Schedule__Game .Schedule__Score, .Schedule__Game .Schedule__Network,
@@ -734,6 +750,12 @@
   .mediaList__duration, .MediaList__duration, .MediaList__item__time,
   .MediaList__item__meta, .video-playlist-item__duration,
   .playlist__item__duration, .video-duration { color: #9aa4ae !important; }
+  /* One-feed playlist row metadata are spans inside the row's <a>, grey natively. */
+  .mediaList__link .mediaList__time, .mediaList__link .mediaList__team { color: #9aa4ae !important; }
+  /* Play glyph: link blue on queued rows, grey on the playing (--active) and --disabled rows. */
+  .mediaList__link .mediaList__button { color: #5fb0e6 !important; }
+  .mediaList__item--active .mediaList__link .mediaList__button,
+  .mediaList__item--disabled .mediaList__link .mediaList__button { color: #9aa4ae !important; }
   /* The row's play glyph is an SVG <use> with a black fill; the ACTIVE row is marked by a
      link-blue title and a faint surface tint. */
   .MediaList__item__icon { fill: #c4cdd6 !important; }
@@ -758,6 +780,10 @@
   .TeamsWrapper { background-color: #1c2128 !important; }
   /* Hardcodes a near-white bg-clr-gray-10 under our light title text. */
   .Schedule__Group__Title { background-color: #1c2128 !important; }
+  /* Team-page schedule card: header and "Full Schedule" footer paint var(--color-neutral-0, #fff),
+     a token that is also white text, so they need their own surface rule. */
+  .Schedule__Header, .Schedule__Full {
+    background-color: #1c2128 !important; border-color: #2d333b !important; }
   /* Empty-state panel: a solid #fff block the full width of the column. */
   .NoDataAvailable__Msg { background-color: #1c2128 !important; }
   .NoDataAvailable__Msg__Content { color: #9aa4ae !important; }
@@ -771,6 +797,12 @@
   .quicklinks_list__item::after, .contentItem__header::after,
   .contentItem__footer::before, .cscore::before {
     border-color: #2d333b !important; }
+  /* Same pseudo-border class on the fusion Quick-Links rows, the scoreboard's dotted game
+     dividers and the legacy secondary-nav section divider. */
+  .QuickLinks__Item::after, section.Scoreboard::before { border-color: #3d444d !important; }
+  #global-nav-secondary li.sports::after { border-color: #3d444d !important; }
+  /* Quick-Links glyphs whose <symbol> path declares no fill paint black. */
+  .QuickLinks__Icon { fill: #c4cdd6 !important; }
   ::selection { background-color: #2f6fb8 !important; color: #ffffff !important; }
 
   /* ---- Filter controls (season / round / view dropdowns, segmented ButtonGroup) ---- */
@@ -825,9 +857,22 @@
   /* Possession football: same --text-default fallback trap, football brown. .isRedZone turns
      it red with a filter over this fill. */
   .ScoreCell__Possession.icon__svg { fill: #b85c4d !important; }
+  /* Legacy possession football is an icon-font glyph in ESPN's dark-brown ink. Only the
+     possessing side's pseudo has display; the rest stay display:none. */
+  .cscore_competitors--poss-away .cscore_team::after,
+  .cscore_competitors--poss-home .cscore_team::after,
+  .game-strip.college-football.live .score::before, .game-strip.college-football.live .score::after,
+  .game-strip.nfl.live .score::before, .game-strip.nfl.live .score::after {
+    color: #b85c4d !important; }
   /* A live spotlight's headline is ESPN live-red at ~3.1:1 on the darkened chip. ---- */
   .HeaderEvent--in .HeaderEvent__Headline {
     color: #ff5a5a !important; -webkit-text-fill-color: #ff5a5a !important; }
+  /* Where-to-Watch event rows are one prism link with hashed spans: team names and network
+     chips white, the league line grey. Must stay above the LIVE rule below (equal specificity). */
+  a[data-track-nav_layer="where to watch menu"] span { color: #9aa4ae !important; }
+  a[data-track-nav_layer="where to watch menu"] [data-testid="teamStrip"] span,
+  a[data-track-nav_layer="where to watch menu"] [data-testid="whereToWatchNetworks"] span {
+    color: #e6edf3 !important; }
   /* One of these group labels is "LIVE", painted through --text-status-live. The h2's classes
      are hashed; the preceding sibling icon's data-icon is the stable hook. */
   svg[data-icon="indicators-liveUpdates"] + h2 {
@@ -869,6 +914,8 @@
   .videoCube .video-label.video-title { color: #e6edf3 !important; }
   .videoCube .video-label.video-description { color: #c4cdd6 !important; }
   .videoCube .branding, .videoCube .branding span { color: #8b949e !important; }
+  .trc_rbox_header .link-disclosure a, .trc_rbox_header .link-disclosure a span {
+    color: #8b949e !important; }
   /* Taboola feed cards separate with a BOX-SHADOW, not a border or background. */
   .tbl-feed-card { box-shadow: 0 1px 0 0 #2d333b !important; }
 
@@ -1262,6 +1309,17 @@
     background-color: #2d333b !important; }
   .reactions-button img[src*="share-ios-on_light"],
   .reactions-button img[src*="heart-light-unfilled"] { filter: invert(1) !important; }
+  /* Reactions bar sub-surfaces, all hardcoded light outside ESPN's own [data-appearance=dark]:
+     the pre-.reactions-ready skeleton pills, the count button's emoji chips (white ring), and
+     the emoji picker / count breakdown popups (display:none until .popup-active). */
+  .content-reactions .reactions-skeleton-loading .reactions-skeleton-el {
+    background-color: #2d333b !important; }
+  .content-reactions .icon-button.reactions-count-button > img.icon {
+    background-color: #2d333b !important; border-color: #14181d !important; }
+  .content-reactions .content-reactions-popup {
+    background-color: #1c2128 !important; color: #e6edf3 !important; }
+  .content-reactions .main-reactions-popup .icon-button.active-reaction::after {
+    background-color: #848687 !important; }
 
   /* ---- ESPN reds the LIVE .game-time and leaves the "0 Outs" span inside it neutral. Our
      live-red rule sets -webkit-text-fill-color, which INHERITS into that child, so it needs a
@@ -1421,6 +1479,11 @@
     background-color: #14181d !important; border-color: #262c33 !important; }
   #global-nav-mobile ul.tier-2 a:hover, #global-nav-mobile ul.tier-3 a:hover {
     background-color: #1c2128 !important; }
+  /* Icon-rail labels are grey, the active pillar's white on its red tile. */
+  #global-nav-mobile ul.tier-1 > li > a, #global-nav-mobile ul.tier-1 > li > a span {
+    color: #9aa4ae !important; }
+  #global-nav-mobile ul.tier-1 > li.active > a,
+  #global-nav-mobile ul.tier-1 > li.active > a span { color: #ffffff !important; }
   /* The mobile-nav search reveal expands to a near-white panel. Scope to the mobile nav so the
      transparent desktop .global-search is untouched. ---- */
   #global-nav-mobile .global-search { background-color: #14181d !important; }
@@ -1740,6 +1803,9 @@
   .evp-player.audio .vjs-load-progress { background-color: #4a525b !important; }
   .evp-player.audio .vjs-play-progress, .evp-player.audio .vjs-volume-level {
     background-color: #c4cdd6 !important; }
+  /* The scrubber and volume knobs are plain black discs on the bars' ::before. */
+  .evp-player.audio .vjs-play-progress::before, .evp-player.audio .vjs-volume-level::before {
+    background-color: #e6edf3 !important; }
   /* Every transport glyph is a data-URI SVG background-image with a hardcoded black fill on a
      transparent ::before, so inverting the pseudo flips the glyph alone. The LIVE chip draws
      both its box and its label in one such SVG on the button itself, so clearing the

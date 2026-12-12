@@ -3,7 +3,7 @@
 @namespace    USO Archive
 @author       Reza Rahemtola
 @description  A clean dark theme for weather.com. Darkens the today, hourly and 10-day forecasts, cards and tables while keeping radar, maps and weather icons intact.
-@version      20261031.15.42
+@version      20261211.23.50
 @license      NONE
 @preprocessor uso
 ==/UserStyle== */
@@ -711,6 +711,8 @@
     color: #f6c35a !important;
   }
   [class~="hover:bg-black/5"]:hover,
+  [class~="hover:bg-black/7"]:hover,
+  [class~="focus-visible:bg-black/7"]:focus,
   [class~="hover:bg-black/14"]:hover,
   [class~="hover:bg-black/20"]:hover,
   [class~="hover:bg-black/[0.12]"]:hover {
@@ -724,8 +726,40 @@
      rules lift. */
   [class*="bg-[#ebecee]"],
   [class*="bg-[#F4F4F4]"],
-  [class*="bg-[#f4f4f4]"] {
+  [class*="bg-[#f4f4f4]"],
+  [class*="bg-[#f2f2f2]"],
+  [class*="bg-[#F2F2F2]"],
+  [class*="bg-[#f5f5f5]"],
+  [class*="bg-[#f6f6f6]"] {
     background-color: var(--wx-surface-2) !important;
+  }
+  /* the header's Settings / Sign-in group is a frosted `bg-white/66` glass pill on the
+     chrome; its buttons' hover is `bg-black/7`, matched above. */
+  [class~="bg-white/66"],
+  [class~="md:bg-white/66"] {
+    background-color: var(--wx-surface) !important;
+  }
+  /* rest and hover both land on surface-2 under the rules above. */
+  [class*="bg-[#f2f2f2]"][class*="hover:bg-gray-200"]:hover,
+  [class*="bg-[#f5f5f5]"][class*="hover:bg-gray-200"]:hover {
+    background-color: var(--wx-border-2) !important;
+  }
+  /* the Allergy Tips number discs are the Helios ink, invisible on the darkened card. */
+  [class*="bg-[#f2f2f2]"] [class*="bg-[#252422]"] {
+    background-color: var(--wx-border-2) !important;
+  }
+  /* Allergy pollen-history filter chips: the selected one is a `bg-gray-900` plate, which
+     lands within a shade of the surface-2 unselected ones; inverted like the chart tabs. */
+  [class*="pollen-history"] button[aria-pressed="true"] {
+    background-color: var(--wx-text) !important;
+    color: var(--wx-chrome) !important;
+  }
+  /* premium lock badge: pale violet pill with violet ink. */
+  [class*="bg-[#f3eeff]"] {
+    background-color: #2a2546 !important;
+  }
+  [class*="text-[#4e45a6]"] {
+    color: #b8adff !important;
   }
   /* trust.weather.com (privacy / terms) sets its intro callout as a pale-blue arbitrary
      hex under paragraphs the text rules lift, and its Expand / Collapse controls as navy
@@ -754,7 +788,10 @@
   [class*="bg-brand-100/"] {
     background-color: var(--wx-surface-2) !important;
   }
-  /* translucent white veils used as gradient/scrim fills over photos */
+  /* translucent white veils used as gradient/scrim fills over photos and the radar map's
+     frosted legend strip. Div-only: the radar <h1> carries `bg-white/65` too but resets it
+     with `md:bg-transparent`, and a second veil would band it. */
+  div.bg-white\/65,
   .bg-white\/75,
   .bg-white\/80,
   .bg-white\/90 {
@@ -959,6 +996,21 @@
     color: #5cb3d1 !important;
     -webkit-text-fill-color: #5cb3d1 !important;
   }
+  /* SEMANTIC inline pollen-risk ramp (low / moderate / high / very high) on the Allergy
+     headline level; the very-high red is lifted for the dark card. Anchored with `^=` so
+     an inline `background-color` of the same hue (the risk bars) cannot match. */
+  [style^="color: rgb(78, 208, 123)"] {
+    color: #4ed07b !important;
+  }
+  [style^="color: rgb(255, 185, 0)"] {
+    color: #ffb900 !important;
+  }
+  [style^="color: rgb(255, 76, 0)"] {
+    color: #ff6a2b !important;
+  }
+  [style^="color: rgb(186, 13, 0)"] {
+    color: #f0554b !important;
+  }
 
   /* Air Quality page (All Pollutants list + AQI status heading) */
   /* a NEAR-BLACK arbitrary token, not a saturated AQI hue, so lifting loses no semantics
@@ -1063,6 +1115,10 @@
   [class*="text-[#007ea8]"],
   [class*="text-[#007EA8]"] {
     color: #45a8db !important;
+  }
+  /* the Allergy page's rain-chance accent (>=30%) and its "see species" link. */
+  [class*="text-[#1866e1]"] {
+    color: #6ea6f7 !important;
   }
   /* the same percentages go muted grey when the chance is negligible: that grey/blue pair
      is the signal, so the muted ones must stay muted against the generic `p` rule. */
@@ -1247,6 +1303,16 @@
   }
   tbody tr:hover {
     background-color: #232a33 !important;
+  }
+  /* SPA Monthly almanac: row-label <th>s and plain rows on the card, no fills natively;
+     the generic th chrome / zebra rules above would paint ragged slabs behind the labels. */
+  [class*="container/almanac"] table,
+  [class*="container/almanac"] thead,
+  [class*="container/almanac"] tbody,
+  [class*="container/almanac"] tr,
+  [class*="container/almanac"] tbody tr:nth-child(n),
+  [class*="container/almanac"] th {
+    background-color: transparent !important;
   }
   /* accordion detail rows in the 10-day list */
   [data-testid="daily-forecast"] details,
@@ -1460,6 +1526,16 @@
      ::before. Its colour swatches are inline fills and stay. */
   [class*="Popover--popover"],
   [class*="Popover--popover"] [data-popper-arrow]::before {
+    background-color: var(--wx-surface-2) !important;
+  }
+  /* legacy "We've updated our Terms of Use" toast, bottom-right: a white card whose
+     heading/body our text rules lift. Its module prefix is the generic `styles--`, so it is
+     scoped by the Wxu id wrapper. */
+  [id^="WxuPrivacyTOUNotice"] [class*="styles--popOverWrap"] {
+    background-color: var(--wx-surface) !important;
+    color: var(--wx-text-2) !important;
+  }
+  [id^="WxuPrivacyTOUNotice"] [class*="styles--dismiss--"] {
     background-color: var(--wx-surface-2) !important;
   }
 
@@ -2048,9 +2124,12 @@
   .search-form,
   .footer-v2,
   .slds-modal__content,
-  .slds-modal__header,
   .slds-modal__footer {
     background-color: var(--wx-surface) !important;
+  }
+  /* the Cookie Notice modal's title bar is a brand-navy band with white ink, kept. */
+  .slds-modal__header {
+    background-color: #204794 !important;
   }
   /* its headline links are the Salesforce navy #0a3fa8, ~2:1 on that surface */
   .brand-title,
@@ -2226,7 +2305,7 @@
   .slds-modal .slds-button_neutral {
     background-color: transparent !important;
     color: var(--wx-link) !important;
-    border-color: var(--wx-border-2) !important;
+    border-color: var(--wx-link) !important;
   }
   .slds-modal .slds-button_neutral:hover {
     background-color: var(--wx-link) !important;

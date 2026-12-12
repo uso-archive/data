@@ -3,7 +3,7 @@
 @namespace    USO Archive
 @author       Reza Rahemtola
 @description  A full dark theme for Thingiverse: browse the feed, model pages, search and profiles in comfortable dark while 3D model previews stay true to color.
-@version      20261031.15.41
+@version      20261211.23.49
 @license      NONE
 @preprocessor uso
 ==/UserStyle== */
@@ -160,6 +160,9 @@
   [class*="PageHeader__pageHeader"], [class*="StickyHeader"],
   [class*="pageHeader"][class*="sticky"] {
     background-color: #0d1117 !important; }
+  /* The in-flow wrapper also holds the fixed header's spacer, whose 32px bottom margin
+     (on some routes) extends it below the bar, so it must stay page-coloured. */
+  [class*="PageHeader__pageHeaderWrapper"] { background-color: transparent !important; }
   [class*="SearchFilterBar__searchFilterBarWrapper"],
   [class*="searchFilterBarWrapper"], [class*="SearchFilterBar__searchFilterBar"],
   [class*="SearchSort__searchSortWrapper"] {
@@ -179,11 +182,49 @@
      verbatim. */
   [class*="GroupHeader__groupHeader--"] { background-color: #248bfb !important; }
 
+  /* Home "Makes" band: a radial gradient through `--tv-brand-ink/-strong/-main`, which
+     are retoned to LIGHT link blues above, so the band would turn pale under its white
+     copy. Restated here as a deepened native navy-to-blue. */
+  [class*="from-brand-ink"][class*="to-brand-main"] {
+    background-image: radial-gradient(circle farthest-corner at 15% 75%, #0f1c57 12%, #1a3299 45%, #2448d8 71%) !important; }
+  [class*="from-brand-ink"][class*="to-brand-main"] p[class*="text-white"] {
+    color: rgba(255, 255, 255, 0.9) !important; }
+  /* `bg-brand-bold` is the native navy band (the /makes hero) under white copy; the
+     retoned `--tv-brand-bold` is a light link blue. Its `bg-white` CTA resolves real
+     white (the band's `text-white` restores `--tv-white`), so its bang `text-brand-ink!`
+     label needs the native navy back, via the variable. */
+  .bg-brand-bold { background-color: #182d8c !important; }
+  .bg-brand-bold.text-white h1 { color: #ffffff !important; }
+  .bg-brand-bold.text-white p[class*="text-white"] { color: rgba(255, 255, 255, 0.85) !important; }
+  .bg-brand-bold.text-white .bg-white[class*="text-brand-ink"] {
+    --tv-brand-ink: #12226b !important; --tv-bg-layer-hover-01: #e6edf3 !important; }
+
   /* /membership/*: a translucent blue gradient fading out over a #f6f7fa base; on the
      page colour it fades into dark. */
   [class*="MembershipPageShell__layout"] { background-color: #14181d !important; }
   /* `bg-white` resolves the retoned `--tv-white`; these are hairlines on the blue. */
   [class*="MembershipPageShell__layout"] .h-px.bg-white { background-color: #ffffff !important; }
+  /* The hero band is a layered `!` gradient (512px, 560px from md) whose last stop is
+     translucent white: on the dark base it ends in a grey step. A pseudo stacked under
+     the content fades the band's foot into the page. The `!` utility makes the
+     layout itself unbeatable, so the fade has to sit on top of it. */
+  [class*="MembershipPageShell__layout"] { position: relative !important; isolation: isolate !important; }
+  [class*="MembershipPageShell__layout"]::before {
+    content: "" !important; position: absolute !important; top: 0 !important;
+    left: 0 !important; right: 0 !important; height: 512px !important;
+    z-index: -1 !important; pointer-events: none !important;
+    background-image: linear-gradient(rgba(20, 24, 29, 0) 40%, #14181d) !important; }
+  @media (min-width: 768px) {
+    [class*="MembershipPageShell__layout"]::before { height: 560px !important; } }
+  /* White copy on the accent bands: the blanket `p`/heading inks would grey it there
+     (the card ribbon, and the professionals band's intro under its `text-white`
+     wrapper; the dark cards in that band keep their own inks). */
+  [class*="MembershipPageShell__layout"] p.bg-bg-accent.text-white,
+  [class*="MembershipPageShell__layout"] .bg-bg-accent .text-white > p,
+  [class*="MembershipPageShell__layout"] .bg-bg-accent .text-white > h2 { color: #ffffff !important; }
+  /* Featured plan card: a 2px white ring drawn for the light page. */
+  [class*="MembershipPageShell__layout"] [class*="0_0_0_2px_white"] {
+    box-shadow: 0 2px 20px rgba(0, 0, 0, 0.15), 0 0 0 2px #14181d !important; }
 
   /* The inner carousel is transparent, so the panel's background shows around
      letterboxed photos. The <img> photos keep their true colour. */
@@ -333,7 +374,16 @@
      `bg-[#FCA5A5]`, and brackets in an attribute value risk the old userstyles.org
      parser. */
   [class*="bg-content-accent"] { background-color: #2563c9 !important; }
+  /* Same trap: `--tv-brand-main` is retoned to the link blue, and this fill carries a
+     white label (the manufacturers-map Filters "Search" CTA). */
+  .bg-brand-main { background-color: #2563c9 !important; }
+  /* Manufacturers-map pin popup: maplibre's own white card, under the site's
+     token-driven inks. The basemap tiles stay as drawn. */
+  .maplibregl-popup-content { background-color: #1c2128 !important; }
   [class*="FCA5A5"] { background-color: #fca5a5 !important; }
+  /* A pill can pair `border-[#FCA5A5]` with its own `bg-[#FFEBEF]`; the hook above
+     also matches that border class, so the pill's own fill must come after it. */
+  [class*="FFEBEF"] { background-color: #ffebef !important; }
   /* Two inks drawn for the card's white paper. The red takes a bare-hex hook for the
      same parser reason (`text-[#EE2722]`). */
   [class*="AboutMembershipPage__membershipSavings"] { color: #5cb98a !important; }
@@ -342,6 +392,8 @@
      4.3:1 on the card), bare-hex hooks for the same parser reason. */
   [class*="F6F7FA"] { background-color: #262c33 !important; }
   [class*="0D9488"] { color: #14b8a6 !important; }
+  /* Same for the plan savings green (`text-[#118060]`, ~3:1 on the card). */
+  [class*="118060"] { color: #3cc18f !important; }
   /* Plan chips in `text-[#315C6D]` teal: outlined on the card (lifted, with its
      border), or a pill on its own `bg-[#C4E3F0]` (kept); the pill must follow. */
   [class*="MembershipPageShell__layout"] [class*="315C6D"] { color: #7fbcd2 !important; border-color: #7fbcd2 !important; }
@@ -465,8 +517,10 @@
   .tv-input, input.tv-input, textarea.tv-input {
     background-color: #1c2128 !important; color: #e6edf3 !important; border-color: #2d333b !important; }
   .tv-input::placeholder { color: #8b949e !important; opacity: 1 !important; }
-  /* tv-select: the search "All Time" / sort-scope filter pickers */
-  .tv-select { background-color: #1c2128 !important; color: #c4cdd6 !important; border-color: #2d333b !important; }
+  /* tv-select: the search "All Time" / sort-scope filter pickers. `.tv-select` is the
+     square react-select CONTAINER; only its rounded `__control` child is a surface, so
+     filling the container shows square corners behind it. */
+  .tv-select { color: #c4cdd6 !important; border-color: #2d333b !important; }
   .tv-select * { color: #c4cdd6 !important; }
   input, textarea, select {
     background-color: #1c2128 !important; color: #e6edf3 !important; border-color: #2d333b !important; }
@@ -643,8 +697,8 @@
      glares on our dark one. */
   [class*="pageHeaderMobileMenu"] [class*="mobileSubSection"] { border-top-color: #2d333b !important; }
 
-  /* Four widgets hardcode a light scrollbar pair, each scoped tightly enough to beat
-     our global rule. `scrollbar-color` matters as much as the `::-webkit-` pair:
+  /* Four widgets hardcode a light scrollbar pair. `scrollbar-color` matters as much
+     as the `::-webkit-` pair:
      Chromium draws an overlay thumb with no track, but Firefox (the Stylus target)
      paints the full track. */
   [class*="carouselThumbnailsWrapper"] ::-webkit-scrollbar-track,
@@ -680,6 +734,9 @@
   /* /discover: the hero carousel's lower half fades into the first section's paper. */
   [class*="DiscoverPage__discoverHeroCarousel"] {
     background-image: linear-gradient(transparent calc(50% - 35px), #1c2128 calc(50% - 35px)) !important; }
+  /* The duo-row pager's dashes are the dark overlay tokens on the page; the site's own
+     `opacity` (.3 idle, 1 selected/hover) carries the state, so only the hue flips. */
+  [class*="DiscoverPage__pageDuoRowButtons"] > button { background-color: #e6edf3 !important; }
   /* Tag chips cycle four pastel hues by :nth-child(4n+k) under a primary ink; each
      becomes the matching dark status tint. The loading variant ties the nth-child
      hooks on specificity, so it must stay after them. */
@@ -703,6 +760,12 @@
      content, left as-is. */
   img.mediaItem--image, [class*="mediaItem"] img, [class*="Carousel"] img,
   [class*="carousel"] img { background-color: #1c2128 !important; }
+  /* Home banner art can be a transparent PNG with dark ink, drawn over the slide's
+     inline artwork-matched fill; any fill behind it buries the ink. */
+  [class*="HomePageBanner__homeBannerSlide"] img { background-color: transparent !important; }
+  /* `mix-blend-multiply` melts white photo plates into a LIGHT tile; multiplied
+     against a dark tile it drives the whole photo toward black. */
+  .mix-blend-multiply { mix-blend-mode: normal !important; }
 
   /* A RASTER fallback no background rule can reach. Neither asset carries dark ink,
      so inverting cannot bury linework; the hue-rotate keeps it in the asset's own
@@ -931,11 +994,11 @@
   .page-container .banner-header h1,
   .page-container .banner-header h2 { color: #ffffff !important; }
 
-  /* Scrollbars + selection */
-  ::-webkit-scrollbar { width: 12px; height: 12px; }
-  ::-webkit-scrollbar-track { background: #14181d; }
-  ::-webkit-scrollbar-thumb { background: #2d333b; border-radius: 6px; }
-  ::-webkit-scrollbar-thumb:hover { background: #3a424c; }
+  /* No global `::-webkit-scrollbar` styling: any styled scrollbar is a classic,
+     always-visible one in Chromium, so it steals 12px from every overlay-scrollbar
+     viewport (re-flowing the profile stats grid at phone widths) and hangs a bar
+     under each horizontally scrolling pill row. `color-scheme: dark` on :root
+     already darkens the native ones. */
   ::selection { background-color: #2563c9 !important; color: #ffffff !important; }
   hr { border-color: #2d333b !important; }
 }

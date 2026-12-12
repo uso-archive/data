@@ -3,7 +3,7 @@
 @namespace    USO Archive
 @author       Reza Rahemtola
 @description  A clean, modern dark theme for Avito that's easy on the eyes, perfect for late-night browsing.
-@version      20261031.15.36
+@version      20261211.23.44
 @license      NONE
 @preprocessor uso
 ==/UserStyle== */
@@ -292,8 +292,10 @@
     background-color: var(--av-accent) !important; color: #0b1620 !important;
   }
   /* Search query-correction notice ("Выбраны фильтры, соответствующие запросу…"): a 15% amber
-     wash, the site's own value, which reads on dark as-is. Pure hash. */
-  div[class*="root-_4ba950965bc8dc48"] {
+     wash, the site's own value, which reads on dark as-is. Pure hash that churns per build; the
+     `:has()` arm (box = `title-` div + `ul` of "Отменить" links) is the build-proof hook. */
+  div[class*="root-_4ba950965bc8dc48"],
+  div[class*="root-_0a334cb6c4a95e34"] {
     background-color: rgba(253, 178, 38, 0.15) !important;
   }
   /* The score badge in the FIXED title bar sits under pure hashes; its only durable hook is the
@@ -327,6 +329,24 @@
   [style*="background-color:rgb(235, 234, 232)"] {
     background-color: var(--av-surface) !important;
     color: var(--av-text-soft) !important;
+  }
+  /* Second neutral tone (`#EBEBEB`): the feature tags on new-build catalogue cards paint it on an
+     empty `paint-<hash>` div whose flag/notch shape is the root's own mask. */
+  [style*="background-color:#EBEBEB"], [style*="background-color:#ebebeb"],
+  [style*="background-color: rgb(235, 235, 235)"],
+  [style*="background-color:rgb(235, 235, 235)"] {
+    background-color: var(--av-surface) !important;
+  }
+  /* New-build catalogue cards are transparent at rest and take a `#f7f7f5` panel on hover (the only
+     hover cue); their tags step one tone lighter so they stay visible on that panel. */
+  [data-marker^="developmentListItem-"]:hover {
+    background-color: var(--av-surface) !important;
+  }
+  [data-marker^="developmentListItem-"] [style*="background-color: rgb(235, 235, 235)"],
+  [data-marker^="developmentListItem-"] [style*="background-color:rgb(235, 235, 235)"],
+  [data-marker^="developmentListItem-"] [style*="background-color:#EBEBEB"],
+  [data-marker^="developmentListItem-"] [style*="background-color:#ebebeb"] {
+    background-color: #262c35 !important;
   }
 
   /* Ribbon end-caps: inline `color: rgb(<brand>)` on an SVG path with `fill: currentColor`, so
@@ -508,6 +528,21 @@
      surface would sink it to the tone of the panels it sits on. */
   [class*="root_preset_overlay"] {
     background-color: #262c35 !important;
+  }
+  /* An overlay ANCHOR whose marker ends `-button` (the new-build catalogue's floating "Показать на
+     карте") is matched by the (0,1,1) `a[data-marker$="-button"]` un-painter; it floats over the
+     list, so transparent lets cards show through. */
+  a[data-marker$="-button"][class*="root_preset_overlay"] {
+    background-color: #262c35 !important;
+  }
+  /* Developer logos are transparent PNGs drawn for a white page (dark wordmarks vanish on the
+     canvas); the wrapper is natively bare, so it takes a light tile. */
+  [data-marker="developer-profile-link"] [class*="logoWrapper-"] {
+    background-color: #f2f1f0 !important;
+  }
+  /* "Где искать" region picker: a `role=button` div whose `#f2f1f0` field box the neutraliser wipes. */
+  [data-marker="geoFilters/select"] {
+    background-color: var(--av-surface) !important;
   }
   /* `root_preset_accent` is the DS's OTHER solid primary; the region picker's main CTA carries no
      marker and would fall to the dark surface on a panel of the same tone. The trailing hyphen is
@@ -969,6 +1004,13 @@
   [style*="color:#0099f7"], [style*="color:#0099F7"] {
     color: var(--av-accent) !important;
   }
+  /* Side category rubricator: the current category is bold text in a marker-only span, its siblings
+     are links the theme inks `--av-text`; at `--av-text-soft` the selected entry reads dimmer than
+     the unselected ones. */
+  [data-marker^="category["][data-marker$="/current"],
+  [data-marker^="category["][data-marker$="/current"] * {
+    color: var(--av-text) !important;
+  }
   /* The discount-percentage label is a bare span, natively `#f71b47`, flattened by the broad span
      rule; the native red is under 4.5:1 on a card, so it takes one step lighter. */
   [data-marker="discount-value"],
@@ -1198,7 +1240,9 @@
      pages. The frame is the direct parent of the `search-form` marker — named
      `searchInputFrameRedesign-` on home/search, pure hash on item pages (reachable only by `:has`).
      The older `searchDesign2023` build's parent of that marker is a borderless square row, so the
-     `:has` arms must skip every named `search…` parent.
+     `:has` arms must skip every named `search…` parent — and its pure-hash twin, told apart by the
+     categories button that precedes the marker inside the row. The item-page frame also puts a
+     sibling before the marker, but an EMPTY absolute one, hence `:not(:empty)`.
      The DS label inside keeps a 1px border in the field colour, so it must vanish into the frame.
      `searchInputFrameRedesign_focused-` does not contain the `-` spelling of the base arm. */
   [class*="searchInputFrameRedesign-"] {
@@ -1211,8 +1255,11 @@
   label[data-marker="search-form/suggest"] {
     border-color: transparent !important;
   }
-  /* Page dimmer under the open suggest panel; the div neutraliser wipes its native 0.32 black. */
-  div[class*="suggest_background-"] {
+  /* Page dimmer under the open suggest panel; the div neutraliser wipes its native 0.32 black. The
+     item-page build is pure hash: an EMPTY div mounted only while the suggest is open, placed right
+     before the row whose frame holds the `search-form` marker (the `:has` arm is build-proof). */
+  div[class*="suggest_background-"],
+  div[class*="_2f0f910d821cfa01"] {
     background-color: rgba(0, 0, 0, 0.5) !important;
   }
   ::placeholder { color: var(--av-text-muted) !important; opacity: 1; }
@@ -1243,6 +1290,11 @@
   [data-marker="search-form/logo/postfix"] img {
     filter: invert(1);
   }
+  /* The same wordmark also ships as an INLINE `<svg>` whose paths carry no `fill`, so it paints the
+     initial black. */
+  [data-marker="search-form/logo/postfix"] svg {
+    fill: var(--av-text) !important;
+  }
   /* The card's "Цена снижена" marker beside the price is a popup-trigger `<svg>` whose disc path has
      a hard `fill="black"` attribute, the arrow cut out of it. */
   svg[aria-haspopup] path[fill="black"] {
@@ -1264,6 +1316,15 @@
      colour, so they sink to the base canvas instead. */
   [data-marker="auth-app/popup"] input {
     background-color: var(--av-bg) !important;
+  }
+  /* Login fields: the rounded field box is the `<label>` (natively `#f2f1f0`, 13px wider than the
+     input), which the neutraliser wipes; paint the label and let the input show through. The
+     "remember" checkbox label shares the marker prefix and must stay bare. */
+  [data-marker="auth-app/popup"] label[data-marker^="login-form/"]:not([data-marker$="/remember"]) {
+    background-color: var(--av-bg) !important;
+  }
+  [data-marker="auth-app/popup"] label[data-marker^="login-form/"] input {
+    background-color: transparent !important;
   }
 
   /* Checkbox / radio checked state */
@@ -1522,6 +1583,21 @@
   [data-marker="cookie-consent"] button {
     background-color: #262c35 !important;
   }
+  /* DS ToastBar (pure hash, `role="status"`): the preset class sets `--kitty-toastBar-bgColor` /
+     `--kitty-toastBar-color` on the bar (error = `#ff4053` + white, default = near-black + white),
+     both of which read on dark. The bar's portal wrapper shares the role but not the tokens, so it
+     resolves to transparent / inherited. */
+  div[role="status"]:not([data-marker="cookie-consent"]) {
+    background-color: var(--kitty-toastBar-bgColor, transparent) !important;
+  }
+  div[role="status"]:not([data-marker="cookie-consent"]) * {
+    color: var(--kitty-toastBar-color, inherit) !important;
+  }
+  /* The cookie-consent bar sits inside such a wrapper too; its DS Link keeps the link preset. */
+  div[role="status"] article a[href],
+  div[role="status"] article a[href] * {
+    color: var(--kitty-link-color, var(--av-accent)) !important;
+  }
   /* Modal backdrop scrim, painted with `--kitty-backdrop-background` on a DIV. Only the
      `<name>/overlay` markers are backdrops; the bare `overlay` marker wraps dropdown listboxes and
      must stay transparent. */
@@ -1668,7 +1744,13 @@
      The preset vocabulary is eight names, each a semantic bg token, so each keeps its hue;
      `beige`/`warmGray`/`white` are the neutrals.
      `background-image` must be cleared on the same layer: a caller can hand the card an inline stack
-     of pastel `radial-gradient`s, which layers over any background-COLOR. */
+     of pastel `radial-gradient`s, which layers over any background-COLOR. A Banner with NO preset
+     class (employer-profile "Популярное" cards) carries only that inline stack; this arm must stay
+     ahead of the preset arms so an equal-specificity preset still sets the tone. */
+  [class*="background_color"][style*="radial-gradient"] {
+    background-color: var(--av-surface) !important;
+    background-image: none !important;
+  }
   [class*="root_preset_blue"] [class*="background_color"] {
     background-color: #1d2c3a !important;
     background-image: none !important;
@@ -1840,6 +1922,13 @@
   .js-item-view-title-info [data-marker="item-view/favorite-button"]:hover {
     filter: none;
   }
+  /* Item-gallery photos and thumbnails are `<button>`s wrapping the `<img>`, so the lift would
+     brighten the listing photo itself. The image takes the exact inverse (1/1.3) rather than the
+     button losing its filter: the gallery's lightbox also holds real CTAs that need the cue. */
+  [data-marker="item-view/main-gallery"] button:hover img,
+  [data-marker="item-view/gallery"] button:hover img {
+    filter: brightness(0.76923);
+  }
   /* Pagination page numbers are natively bare and mark hover with a grey pill, so a brightness lift
      has nothing to act on. The current page carries the accent and is a `<span>`, so only the other
      pages match here. */
@@ -1937,6 +2026,7 @@
   [class*="search-history-widget-item"],
   [class*="category-block-img__placeholder"],
   [class*="Categorizer-module-item"],
+  [data-marker="categorizer"] a[class*="item-"],
   [data-marker^="visual-rubricator/block"] {
     background-color: var(--av-surface) !important;
     border-color: var(--av-border) !important;
@@ -2002,9 +2092,11 @@
      lightness cannot shift a hue, and 0.86 lands #F5F5F5 on ~#2b2b2b.
      The grid skeleton is a hash-only twin of the REAL recommendations grid: the real one carries
      `id="bx_recommendations"` and its cards as children, so both guards are what keeps this filter
-     off live listing photos. */
-  div[class*="styles-compactGrid-"]:not([id]):empty,
+     off live listing photos. The in-grid ad slot's skeleton is an EMPTY sibling of the ad it
+     stands in for; `:empty` keeps the filter off a delivered creative. */
+  div[class*="compactGrid-"]:not([id]):empty,
   div[class*="advert-mimicry-block-skeleton"],
+  div[class*="wrapperWithSkeleton-"] > div[class*="skeleton-"]:empty,
   div[class*="placeholder-loading"] {
     filter: invert(0.86);
   }

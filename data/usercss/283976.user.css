@@ -3,7 +3,7 @@
 @namespace    USO Archive
 @author       Reza Rahemtola
 @description  A clean, comfortable dark theme for Khan Academy: courses, lessons, articles, exercises and search go dark while your mastery progress stays clear.
-@version      20261031.15.38
+@version      20261211.23.46
 @license      NONE
 @preprocessor uso
 ==/UserStyle== */
@@ -189,6 +189,13 @@
   /* Global footer: the same brand navy as the header strip and otherwise unreached, so
      it would be the brightest large surface. */
   footer[class] { background-color: #0d1117 !important; }
+  /* The learning-app footer (`#footer > footer`): its plain copy (mission blurb, two of the
+     column headings, Language / Country / ©) is a muted slate natively, every link and button
+     in it white; the heading and shell `div` / `p` rules would flatten both to one near-white.
+     Each link sets its own colour class, so the muted ink does not reach it by inheritance.
+     The home and Webflow footers are other builds with other inks; keep this off them. */
+  #footer > footer div, #footer > footer p, #footer > footer h2, #footer > footer h3,
+  #footer > footer span { color: #8b949e !important; }
 
   /* "Explore" mega-menu. A floating surface, so it needs a SOLID background —
      `transparent` would let the page scroll through it. Its hover/focus state and column
@@ -355,10 +362,10 @@
      the problem, and its strokes take the light-page ink #21242c by default, from a palette
      of black / red / gold / green / teal / blue / purple. Only a filter reaches the pattern
      fill the strokes are painted through; transparent pixels stay transparent, so the page
-     shows through unchanged. The swatch is the wrapper DIV of the opacity-0 colour input
-     (hashed, so it degrades to a mismatched swatch, not a lost stroke). */
+     shows through unchanged. The swatch is the wrapper DIV of the opacity-0 colour input;
+     its class changes with the picked colour, so it is keyed on structure. */
   [data-testid="drawing-area"],
-  [role="toolbar"][aria-label="Drawing controls"] ._a7ipt1d {
+  [role="toolbar"][aria-label="Drawing controls"] > div:last-of-type > div {
     filter: invert(1) hue-rotate(180deg) !important;
   }
 
@@ -434,6 +441,11 @@
      reaches it — restate the fill on the path. */
   .nav_links_svg svg { color: #c4cdd6 !important; }
   .nav_links_svg svg path { fill: #c4cdd6 !important; }
+  /* Top-level nav links hover to the raw brand indigo, ~3.6:1 on the dark bar. */
+  .nav_links_link:hover .nav_links_text {
+    color: #a5a1ff !important;
+    -webkit-text-fill-color: #a5a1ff !important;
+  }
   /* The Khan wordmark here (and its narrow twin and the footer lockup) is a single-colour
      `currentColor` mark, so the plain `a { color }` rule would tint it link-blue and
      `a:hover`, out-specifying a bare class, would flip it under the cursor. */
@@ -542,6 +554,11 @@
   [style*="background-color: var(--wb-semanticColor-core-foreground-knockout"] {
     background-color: #1c2128 !important;
   }
+  /* Wonder Blocks mask icons (phosphor) paint their GLYPH through that same inline knockout
+     background, e.g. the home testimonial play triangle; a glyph is not a surface. */
+  [style*="background-color: var(--wb-semanticColor-core-foreground-knockout"][style*="mask-image"] {
+    background-color: #ffffff !important;
+  }
 
   /* The app shell's "trouble loading external resources" notice is hidden from Khan's own
      stylesheet and painted from an INLINE `background` — the one surface that survives when
@@ -587,28 +604,17 @@
      plate painted as this box's `background-image`, which the split above strips; the glyph
      alone then floats on nothing. Hashed class, degrade-safe; `!important` because the
      neutralizer outranks a class. */
-  #main-content div._1r3t0of5 {
+  #main-content div._y56r1c1 {
     background-image: url("https://cdn.kastatic.org/images/content-library/course-accordion-bg.png") !important;
   }
   /* Quiz / unit test / course challenge rail: the box under the current row is a childless
-     `background-image` of light-page line art (white-sheet JPGs, an alpha PNG with navy ink),
-     stripped by the same split. Restored under the sprite's 0.92 invert so the sheet lands on
-     the page base and the navy ink reads. One hashed class per art file, degrade-safe. */
-  #main-content div._b3upxqj {
-    background-image: url("https://cdn.kastatic.org/images/content-library/quiz-context.jpg") !important;
-  }
-  #main-content div._y8k5z4j {
-    background-image: url("https://cdn.kastatic.org/images/content-library/test-context.jpg") !important;
-  }
-  #main-content div._xxsdyuv {
-    background-image: url("https://cdn.kastatic.org/images/content-library/course-challenge-context.png") !important;
-  }
-  /* Unscoped: at narrow widths the rail is copied into a body-level `[role="dialog"]`, where
-     the neutralizer never strips the art and the white sheet shows unfiltered. */
-  div._b3upxqj, div._y8k5z4j, div._xxsdyuv { filter: invert(0.92) hue-rotate(180deg); }
-  /* Quiz intro card: a brand-blue panel under white copy and a planet illustration drawn for
-     that ground; the neutralizer leaves the art floating on the page base. Hashed, degrade-safe. */
-  #main-content div._1y3pxpe5 { background-color: #1b3d7a !important; }
+     INLINE `background-image` of light-page line art (`…/content-library/<kind>-context.jpg|png`:
+     white-sheet JPGs, an alpha PNG with navy ink). The sprite's 0.92 invert lands the sheet on
+     the page base and keeps the navy ink legible. Unscoped: at narrow widths the rail is copied
+     into a body-level `[role="dialog"]`. */
+  div[style*="images/content-library/"][style*="-context."] { filter: invert(0.92) hue-rotate(180deg); }
+  /* Quiz / test intro card: a brand-blue panel under white copy; the neutralizer flattens it. */
+  #main-content [data-testid="start-task-card-summary"] { background-color: #1b3d7a !important; }
   /* Re-surface the elements that NATIVELY carry a background, and only those — keyed on what
      the element looks like, not on its type. No button without a Wonder Blocks `data-kind`
      has a native background; `tertiary` is Khan's link-styled button (transparent at rest AND
@@ -631,7 +637,7 @@
      course page, Q&A header (/a/ /v/), scratchpad tab row. */
   #main-content hr[class],
   #main-content div._ctp1at,
-  #main-content div._11ylneuv,
+  #main-content div._1fsw3ftr,
   #main-content div._1twd5e7 { background-color: #2d333b; }
   /* Home testimonial video: the play affordance is an indigo disc holding a white mask-icon
      triangle, which the neutralizer flattens. The accessible name is the stable hook,
@@ -671,39 +677,47 @@
   /* The CURRENT row of the course-unit rail and the lesson rail is a pale-blue plate under a
      brand-blue title (`aria-current` is the only state carrier); the neutralizer and the shell
      ink rules flatten both, leaving only the 4px edge bar. Placed after the hover rules, which
-     tie on specificity, so the current row keeps its tint under the cursor. The unit rail's
-     title is a hashed class (degrade-safe: it falls back to the neutral title ink). */
+     tie on specificity, so the current row keeps its tint under the cursor. In the unit rail
+     the small line ("Unit 3" / "17 units", Wonder Blocks `xsmall` text) is muted ink and the
+     other line is the title; the class names carry a version hash, hence the substrings. */
   nav[data-testid="course-unit-sidebar"] a[aria-current="true"],
   [data-testid="learnable-content-cells"] a[aria-current="true"] {
     background-color: #18222f !important;
   }
-  nav[data-testid="course-unit-sidebar"] a[aria-current="true"] ._iuft71f,
+  nav[data-testid="course-unit-sidebar"] a span[class*="xsmall"] { color: #9aa4af !important; }
+  nav[data-testid="course-unit-sidebar"] a[aria-current="true"] span[class*="-text-"]:not([class*="xsmall"]),
   #main-content [data-testid="learnable-content-active"] div { color: #5fb0e6 !important; }
   /* Narrow widths render the same lesson rail inside a body-level modal (opened by
      `content-list-toggle`), outside `#main-content`: its frame, card and breadcrumb plate are
      hardcoded light, and the `[role="dialog"] a` rule would paint every row link-blue. Rows
      natively take the neutral ink; the current row keeps its blue title. Hashed plates,
      degrade-safe. */
-  [role="dialog"] div._ogl5g9u { background-color: #1c2128 !important; }
-  [role="dialog"] div._1hh740ni { background-color: #14181d !important; }
+  [role="dialog"] div._in6qra { background-color: #1c2128 !important; }
+  [role="dialog"] div._1rpiu3a { background-color: #14181d !important; }
   [role="dialog"] [data-testid="learnable-content-cells"] a { color: #e6edf3 !important; }
   [role="dialog"] [data-testid="learnable-content-active"] div { color: #5fb0e6 !important; }
+  /* Quiz / test rows put the title and subtitle in bare spans, the subtitle muted inline. */
+  #main-content [data-testid="learnable-content-active"] > span:first-child { color: #5fb0e6 !important; }
+  [data-testid="learnable-content-cells"] span[style*="color"] { color: #9aa4af !important; }
+  /* A row's status line ("Not started") is muted ink in every row, the current one included. */
+  [data-testid="learnable-content-cells"] span[class*="cell-subtitle"] { color: #9aa4af !important; }
   /* The rail's footer breadcrumb (desktop sidebar and modal alike) is a pale plate of
-     underlined muted-ink links, not link-blue. */
-  div._pulyoef, #main-content div._pulyoef { background-color: #1c2128 !important; }
-  #main-content [aria-label="breadcrumbs"] a._cdjozu6,
-  [role="dialog"] [aria-label="breadcrumbs"] a._cdjozu6 { color: #9aa4af !important; }
+     underlined muted-ink links, not link-blue. The desktop rail sits inside `#main-content`,
+     so the link rule needs the id to outrank `#main-content a`. */
+  div._1h9r1afh, #main-content div._1h9r1afh { background-color: #1c2128 !important; }
+  div._1h9r1afh [aria-label="breadcrumbs"] a,
+  #main-content div._1h9r1afh [aria-label="breadcrumbs"] a { color: #9aa4af !important; }
 
   /* Home testimonial trio: the three cards are colour-coded with the light-page ink on top,
      and the neutralizer flattens them to identical grey boxes. As with the marketing stat
      tiles, on a coloured tile near-black is still RIGHT. Hashed vanilla-extract classes, so
      degrade-safe. */
-  #main-content li._14s0xxx { background-color: #fcc539; }   /* Administrator */
-  #main-content li._186c56yx { background-color: #72bb82; }  /* Teacher */
-  #main-content li._1yar44ex { background-color: #f97b4f; }  /* Families */
-  #main-content li._14s0xxx, #main-content li._14s0xxx *,
-  #main-content li._186c56yx, #main-content li._186c56yx *,
-  #main-content li._1yar44ex, #main-content li._1yar44ex * {
+  #main-content li._6ij00c1 { background-color: #fcc539; }   /* Administrator */
+  #main-content li._1xmz1r71 { background-color: #72bb82; }  /* Teacher */
+  #main-content li._6t6sqf1 { background-color: #f97b4f; }  /* Families */
+  #main-content li._6ij00c1, #main-content li._6ij00c1 *,
+  #main-content li._1xmz1r71, #main-content li._1xmz1r71 *,
+  #main-content li._6t6sqf1, #main-content li._6t6sqf1 * {
     color: #151521 !important;
     -webkit-text-fill-color: #151521 !important;
   }
@@ -716,24 +730,25 @@
      re-hash returns them to grey. */
   /* The fill needs the `[role="img"]` swatch ancestor to clear the neutralizer's
      `:not(span)` specificity, which the bare class does not. */
-  #main-content [role="img"] ._lm0f0w6 { background-color: #594094; }   /* Mastered fill */
-  #main-content [role="img"] ._y98xse6 { background-color: #948ebe; }   /* Proficient fill */
-  #main-content [role="img"] ._1xgmyl25 { background-color: #d77d0f; }  /* Familiar fill */
-  #main-content [role="img"] ._15ntp7j5 { background-color: #c66024; }  /* Attempted fill */
-  #main-content ._hj9piv9 { border-color: #594094 !important; }   /* Mastered outline */
-  #main-content ._1akjgsg9 { border-color: #948ebe !important; }  /* Proficient outline */
-  #main-content ._1hupj7i9 { border-color: #d77d0f !important; }  /* Familiar outline */
-  #main-content ._88nb8z9 { border-color: #c66024 !important; }   /* Attempted outline */
+  #main-content [role="img"] ._14pamwv2 { background-color: #594094; }   /* Mastered fill */
+  #main-content [role="img"] ._ajnbmp2 { background-color: #948ebe; }   /* Proficient fill */
+  #main-content [role="img"] ._1nrj1h51 { background-color: #d77d0f; }  /* Familiar fill */
+  #main-content [role="img"] ._1uwhw401 { background-color: #c66024; }  /* Attempted fill */
+  #main-content ._ts6ng85 { border-color: #594094 !important; }   /* Mastered outline */
+  #main-content ._1gu5oa75 { border-color: #948ebe !important; }  /* Proficient outline */
+  #main-content ._1eb85e95 { border-color: #d77d0f !important; }  /* Familiar outline */
+  #main-content ._y9kk585 { border-color: #c66024 !important; }   /* Attempted outline */
 
   /* "Up next for you:" card: a 4px brand-blue top rule the blanket border reset would repaint
      on all four sides. Restore the top edge only. Two test ids, one component:
      `mastery-practice-content-item` (unit) and the older `course-challenge-card` (course). */
   [data-testid="mastery-practice-content-item"],
   [data-testid="course-challenge-card"] { border-top-color: #5fb0e6 !important; }
-  /* The course page's own "Up next for you:" draws that accent as a separate 4px DIV, not a
-     border, so the neutralizer is what reaches it. No test id and no un-hashed class; the
-     element type lifts this above the neutralizer's specificity. */
-  #main-content div._x7kvevl { background-color: #5fb0e6 !important; }
+  /* The course page's own "Up next for you:" draws that accent as a separate 4px DIV (the
+     card's first, empty child), not a border, so the neutralizer is what reaches it. */
+  #main-content [data-slug="table-of-contents"] > [class*="wb-card-root"] > div:first-child:empty {
+    background-color: #5fb0e6 !important;
+  }
   /* The card eyebrow "Up next for you:" is brand blue, pinned near-white by the shell `span`
      rule. Course card: the first child span. Unit card: the first span of the text column;
      `:not(:last-child)` keeps off the "Not started" status, the only span of its column. */
@@ -741,9 +756,10 @@
   [data-testid="mastery-practice-content-item"] > div > div > span:first-child:not(:last-child) {
     color: #5fb0e6 !important;
   }
-  /* The course page's personalised "Up next for you:" (the `._x7kvevl` card) carries the same
-     blue eyebrow as the span right before its `unit-header` link. */
-  #main-content span._p3we8bu { color: #5fb0e6 !important; }
+  /* The course page's personalised "Up next for you:" card carries the same blue eyebrow as
+     the span right before its `unit-header` link, inline-coloured with the `instructive`
+     token. */
+  #main-content span[style*="foreground-instructive"] { color: #5fb0e6 !important; }
   /* The unit card has no border, only a subtle plate the neutralizer strips, which leaves its
      top accent and column divider floating. Element type ties the neutralizer; source order wins. */
   #main-content div[data-testid="mastery-practice-content-item"] { background-color: #1c2128; }
@@ -754,11 +770,6 @@
     border-color: #5fb0e6 !important;
     background-color: #18222f;
   }
-
-  /* The "Level N" bar's progress knob is Khan's mastery purple over an unfilled track, and
-     the neutralizer flattens it to a hollow ring. Only the knob carries colour. Hashed class,
-     degrade-safe. */
-  #main-content ._6cduun3 { background-color: #9059ff !important; }
 
   /* …but the neutralizer strips the fill off the PRIMARY call-to-action. Match on the
      ATTRIBUTE, not `button[data-kind]`: Khan renders the primary kind as an `<a>` wherever the
@@ -889,6 +900,15 @@
   img[src*="hp_hero_graphic_mobile"] {
     filter: invert(1) hue-rotate(180deg) !important;
   }
+  /* Login / signup page logo: a solid-black single-colour mark served as an `<img>`. */
+  img[src*="/accounts/images/"][src$="-logo.svg"] { filter: invert(1) !important; }
+  /* Home pre-footer art (desktop + mobile stems) is drawn on an opaque #000 ground for a
+     natively black band; on the themed band that ground is a black box. `lighten` floors it
+     to the page colour and leaves the art's colours (all lighter than the page) intact. Its
+     band (the home `main`'s last section) is a `z-index: 0` stacking context, so the blend's
+     backdrop is empty unless the page colour is painted on the band itself. */
+  img[src*="pre_footer_graphic"] { mix-blend-mode: lighten !important; }
+  main#main-content > section:last-child { background-color: #14181d !important; }
 
   /* Article and exercise diagrams: files on Khan's content CDN dropped in as `<img>`, so no
      rule here reaches their internals, and every one is drawn for the white page (transparent
@@ -906,8 +926,8 @@
 
   /* Search-result content-type icons: a `mask-image` SVG on a span inside a ringed circle,
      coloured through the span's `background-color` (natively a dark ink), which the neutralizer
-     also flattens. Deterministic vanilla-extract class, degrade-safe. */
-  ._1yakn8cj span { background-color: #8b949e !important; }
+     also flattens. The ringed circle is the result cell's left accessory. */
+  .search_results [class*="cell-core-accessoryLeft"] span[class*="phosphor-icon"] { background-color: #8b949e !important; }
 
   /* Mastery "information" glyphs are the same `mask-image` pattern hardcoded to a dark ink.
      Scoped to the stable accessible name, not a hashed class. */
@@ -1017,6 +1037,16 @@
      box in grey. `div[tabindex]` is its shape there — its only focusable siblings are an <h2>
      and an icon <span>. */
   .stp-animated-banner div[tabindex] { border-color: transparent !important; }
+  /* Its "Level N" bar: a faint ink-tinted track with a purple progress knob (a disc in a
+     paper-white ring) after the inline-styled purple fill span; the neutralizer empties both.
+     The track is a hashed class (degrade-safe); the knob hangs off the fill span. */
+  #main-content div._d6xk85f {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    border-color: #14181d !important;
+  }
+  #main-content span[style*="flex-basis"] + div,
+  #main-content span[style*="flex-basis"] + div > div { background-color: #9059ff !important; }
+  #main-content span[style*="flex-basis"] + div > div { border-color: #14181d !important; }
   /* That banner's progress popover renders into a body-level portal, outside `#main-content`.
      Only the empty-state box, a literal light background on a hashed class, needs its own
      surface. `[data-placement]` separates a Popper-anchored Popover from the app's modal
@@ -1035,6 +1065,15 @@
      specificity. */
   input[type="checkbox"] { border-color: #6e7681 !important; }
   input[type="checkbox"]:checked { border-color: #2563c9 !important; }
+  /* Perseus answer box: an empty fill-in field whose ring is its only outline; at the input
+     hairline it vanishes on the practice card's plate. Once graded Perseus sets `readonly`
+     and greys the value. Must stay above the `aria-invalid` rule, which ties it. */
+  input.perseus-input { border-color: #6e7681 !important; }
+  input.perseus-input[readonly] {
+    background-color: #181c22 !important;
+    color: #8b949e !important;
+    -webkit-text-fill-color: #8b949e !important;
+  }
 
   /* Form validation state (login / signup LabeledField): Khan reddens the invalid input's
      border, the "Error:" mask icon and the helper text, all through the critical token, and
@@ -1312,6 +1351,50 @@
     color: #ffffff !important;
     -webkit-text-fill-color: #ffffff !important;
   }
+  /* Once answered (`aria-disabled="true"`) Perseus inks the correct choice's text green and
+     greys every other choice plus each rationale; the shell `div`/`span` and `p, li` rules
+     flatten all of it to one near-white. The choice body is the sibling's FIRST child div, the
+     rationale its second. Element-typed for the same reason as the picking-state rule above:
+     a `*` would override math ink that inherits from an inline-coloured MathJax wrapper. */
+  #main-content .framework-perseus fieldset li > button[aria-pressed="false"][aria-disabled="true"] + div,
+  #main-content .perseus-renderer fieldset li > button[aria-pressed="false"][aria-disabled="true"] + div,
+  #main-content .framework-perseus fieldset li > button[aria-pressed="false"][aria-disabled="true"] + div div,
+  #main-content .perseus-renderer fieldset li > button[aria-pressed="false"][aria-disabled="true"] + div div,
+  #main-content .framework-perseus fieldset li > button[aria-pressed="false"][aria-disabled="true"] + div p,
+  #main-content .perseus-renderer fieldset li > button[aria-pressed="false"][aria-disabled="true"] + div p,
+  #main-content .framework-perseus fieldset li > button[aria-pressed="false"][aria-disabled="true"] + div em,
+  #main-content .perseus-renderer fieldset li > button[aria-pressed="false"][aria-disabled="true"] + div em,
+  #main-content .framework-perseus fieldset li > button[aria-pressed="false"][aria-disabled="true"] + div span:not([style*="color"]),
+  #main-content .perseus-renderer fieldset li > button[aria-pressed="false"][aria-disabled="true"] + div span:not([style*="color"]),
+  #main-content .framework-perseus fieldset li > button[aria-disabled="true"] + div > div + div,
+  #main-content .perseus-renderer fieldset li > button[aria-disabled="true"] + div > div + div,
+  #main-content .framework-perseus fieldset li > button[aria-disabled="true"] + div > div + div div,
+  #main-content .perseus-renderer fieldset li > button[aria-disabled="true"] + div > div + div div,
+  #main-content .framework-perseus fieldset li > button[aria-disabled="true"] + div > div + div p,
+  #main-content .perseus-renderer fieldset li > button[aria-disabled="true"] + div > div + div p,
+  #main-content .framework-perseus fieldset li > button[aria-disabled="true"] + div > div + div em,
+  #main-content .perseus-renderer fieldset li > button[aria-disabled="true"] + div > div + div em,
+  #main-content .framework-perseus fieldset li > button[aria-disabled="true"] + div > div + div span:not([style*="color"]),
+  #main-content .perseus-renderer fieldset li > button[aria-disabled="true"] + div > div + div span:not([style*="color"]) {
+    color: #8b949e !important;
+    -webkit-text-fill-color: #8b949e !important;
+  }
+  #main-content .framework-perseus fieldset li > button[aria-pressed="true"][aria-disabled="true"] + div > div:first-child,
+  #main-content .perseus-renderer fieldset li > button[aria-pressed="true"][aria-disabled="true"] + div > div:first-child,
+  #main-content .framework-perseus fieldset li > button[aria-pressed="true"][aria-disabled="true"] + div > div:first-child div,
+  #main-content .perseus-renderer fieldset li > button[aria-pressed="true"][aria-disabled="true"] + div > div:first-child div,
+  #main-content .framework-perseus fieldset li > button[aria-pressed="true"][aria-disabled="true"] + div > div:first-child p,
+  #main-content .perseus-renderer fieldset li > button[aria-pressed="true"][aria-disabled="true"] + div > div:first-child p,
+  #main-content .framework-perseus fieldset li > button[aria-pressed="true"][aria-disabled="true"] + div > div:first-child em,
+  #main-content .perseus-renderer fieldset li > button[aria-pressed="true"][aria-disabled="true"] + div > div:first-child em,
+  #main-content .framework-perseus fieldset li > button[aria-pressed="true"][aria-disabled="true"] + div > div:first-child span:not([style*="color"]),
+  #main-content .perseus-renderer fieldset li > button[aria-pressed="true"][aria-disabled="true"] + div > div:first-child span:not([style*="color"]) {
+    color: #3fb950 !important;
+    -webkit-text-fill-color: #3fb950 !important;
+  }
+  /* Hint counter ("1 / 3"): brand blue through an INLINE style, which the shell `span` rule
+     beats with `!important`. */
+  #main-content .perseus-hint-label { color: #5fb0e6 !important; -webkit-text-fill-color: #5fb0e6 !important; }
   /* The multi-select tick inside a picked tile is the empty-span mask icon, painted the
      neutral grey by the icon rule above; on the blue/green tile Perseus draws it white. */
   #main-content .framework-perseus fieldset li > button[aria-pressed="true"] > span:first-child:empty,

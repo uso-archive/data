@@ -3,7 +3,7 @@
 @namespace    USO Archive
 @author       Reza Rahemtola
 @description  A clean dark theme for Depop, easy on the eyes across home, search, categories and product pages, with prices, sale tags and the Depop red kept readable.
-@version      20261031.15.36
+@version      20261211.23.45
 @license      NONE
 @preprocessor uso
 ==/UserStyle== */
@@ -368,6 +368,14 @@
     background-color: transparent !important;
   }
 
+  /* Inset rounded promo cards (pale fill or gradient) as opposed to the full-bleed
+     bands above, which sit flush on the page ground. Across logged-out page types a
+     `_container` <section> is only ever such a card. */
+  main section[class$="_container"],
+  main section[class*="_container "] {
+    background-color: #1c2128 !important;
+  }
+
   /* The hero is A/B'd through `data-variant`: `red` fills the band #e20020, `grey`
      #262626, the unattributed legacy hero the pale gradient the reset above targets.
      #a81021 still clears 7.5:1 for the white copy pinned on it. */
@@ -556,6 +564,12 @@
     background-color: #1c2128 !important;
     color: #e6edf3 !important;
     border-color: #2d333b !important;
+  }
+
+  /* FAQ accordion rows (shipping / sell pages) are bare text on the page ground; the
+     rule above would band each header with a fill shorter than its row. */
+  [class*="accordionButton"] {
+    background-color: transparent !important;
   }
 
   /* Filter dropdown panels / popovers */
@@ -885,6 +899,19 @@
     outline: 1px solid #4a525b !important;
   }
 
+  /* The outline heart strokes currentColor off a hardcoded #262626 on the SVG itself,
+     so it vanishes on the dark disc. Scoped to the empty icon: the liked one is untouched. */
+  [class*="buttonInteractionWrapper"] svg[class*="emptyLikeIcon"] {
+    color: #e6edf3 !important;
+  }
+
+  /* Product-card heart: the filled layer is a <span> (opacity 0 until the card is
+     liked) whose red is the only liked signal; the blanket span rule greys it. The
+     disabled variant keeps the site's own grey. */
+  [class*="_likeButton_"]:not([class*="_disabled_"]) [class*="_heartFilled_"] {
+    color: #e20020 !important;
+  }
+
   /* Same shape one layer over, for the MOBILE gallery's arrows. Must stay BELOW the
      `[class*="carousel"]` transparent reset — the class contains that substring and the two
      tie on specificity. */
@@ -1196,6 +1223,37 @@
 
   button[class*="_button_"][class*="_secondary_"] {
     border-color: #4a525b !important;
+  }
+
+  /* The same component rendered as a link: `<a>` > `<span class="_button_ …">`. The
+     blanket span rule greys its label. Inverted variants sit on light fills: skip them. */
+  a > span[class*="_button_"][class*="_primary_"]:not([class*="_inverted_"]) {
+    color: #ffffff !important;
+  }
+
+  a > span[class*="_button_"][class*="_secondary_"]:not([class*="_inverted_"]),
+  a > span[class*="_button_"][class*="_tertiary_"]:not([class*="_inverted_"]) {
+    color: #e6edf3 !important;
+  }
+
+  /* Both renderings draw the secondary ring as an inset box-shadow off
+     `--border-primary-base` (#262626), not a border. Focus is an outline, so this
+     box-shadow does not erase it. */
+  button[class*="_button_"][class*="_secondary_"]:not([class*="_inverted_"]),
+  a > span[class*="_button_"][class*="_secondary_"]:not([class*="_inverted_"]) {
+    box-shadow: inset 0 0 0 1px #4a525b !important;
+  }
+
+  a > span[class*="_button_"] [class*="_label_"] {
+    color: inherit !important;
+  }
+
+  /* Primary INVERTED = white pill inked off `--text-primary-base`, which :root remaps
+     light. The hero-scoped selector must out-rank the Top Seller hero's white span rule. */
+  [class*="_button_"][class*="_primary_"][class*="_inverted_"],
+  main > div[class$="_page"] > section[class$="_hero"] a > span[class*="_button_"][class*="_primary_"][class*="_inverted_"],
+  main > div[class$="_page"] > section[class$="_hero"] a > span[class*="_button_"][class*="_primary_"][class*="_inverted_"] span {
+    color: #262626 !important;
   }
 
   /* The design system's text ACTIONS are an indigo (#3d37bd) the generic
